@@ -196,7 +196,34 @@ button:disabled {
 }
 
 .viewer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 12px;
+}
+
+.viewer-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.detected-type {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-weight: 600;
+  font-size: 0.92rem;
 }
 
 .tips-list {
@@ -208,6 +235,10 @@ button:disabled {
 
 .tips-list li + li {
   margin-top: 6px;
+}
+
+.tips-note {
+  margin-top: 12px;
 }
 
 #pdfFrame {
