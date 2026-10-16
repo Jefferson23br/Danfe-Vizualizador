@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gerador DANFE / DANFS-e</title>
+    <title>Visualizador Fiscal — DANFE / DANFS-e / DACTE</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./assets/css/styles.css" />
   </head>
@@ -12,8 +12,10 @@
       <header class="hero">
         <div>
           <p class="hero-kicker">Plataforma Fiscal</p>
-          <h1>Visualizador Fiscal (DANFE / DANFS-e)</h1>
-          <p class="subtitle">Gere, visualize e valide documentos fiscais com mais rapidez e confianca.</p>
+          <h1>Visualizador Fiscal</h1>
+          <p class="subtitle">
+            Envie o XML e o sistema identifica automaticamente NF-e (DANFE), NFS-e (DANFS-e) ou CT-e (DACTE / DACTE-OS).
+          </p>
         </div>
         <span class="badge-live">Ambiente Online</span>
       </header>
@@ -21,7 +23,9 @@
       <section class="layout-grid">
         <article class="card panel-upload">
           <h2>Envio de XML</h2>
-          <p class="panel-text">Selecione o arquivo XML e escolha o documento que deseja gerar.</p>
+          <p class="panel-text">
+            Selecione o arquivo XML autorizado. Um unico botao gera o documento auxiliar no padrao nacional.
+          </p>
 
           <label for="xmlInput" class="label">Arquivo XML</label>
           <div class="actions actions-upload">
@@ -31,26 +35,31 @@
           <input id="xmlInput" type="file" accept=".xml,text/xml,application/xml" />
 
           <div class="actions">
-            <button id="btnDanfe" type="button">Gerar DANFE</button>
-            <button id="btnDanfse" type="button">Gerar DANFS-e</button>
+            <button id="btnVisualizar" type="button">Visualizar documento</button>
           </div>
 
+          <p id="detectedType" class="detected-type" hidden></p>
           <p id="status" class="status"></p>
         </article>
 
         <article class="card panel-tips">
-          <h2>Boas praticas</h2>
+          <h2>Padroes suportados</h2>
           <ul class="tips-list">
-            <li>Use XML oficial autorizado pela SEFAZ/Prefeitura.</li>
-            <li>Arquivos com muitas duplicatas tambem sao suportados.</li>
-            <li>Confira vencimentos e valores no PDF gerado.</li>
+            <li><strong>NF-e</strong> → DANFE (modelo 55)</li>
+            <li><strong>NFS-e</strong> → DANFS-e (padrao nacional / ABRASF)</li>
+            <li><strong>CT-e</strong> → DACTE (modelo 57)</li>
+            <li><strong>CT-e OS</strong> → DACTE-OS (modelo 67)</li>
           </ul>
+          <p class="panel-text tips-note">
+            Use sempre o XML oficial autorizado pela SEFAZ ou prefeitura. A identificacao do tipo e automatica.
+          </p>
         </article>
       </section>
 
       <section class="card viewer">
         <div class="viewer-head">
           <h2>Pre-visualizacao do PDF</h2>
+          <span id="viewerLabel" class="viewer-label" hidden></span>
         </div>
         <iframe id="pdfFrame" title="Visualizador de PDF"></iframe>
       </section>
