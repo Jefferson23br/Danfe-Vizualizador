@@ -4,6 +4,7 @@ const statusEl = document.getElementById("status");
 const paperEl = document.getElementById("paper");
 const danfeTemplate = document.getElementById("danfeTemplate");
 const danfseTemplate = document.getElementById("danfseTemplate");
+const dacteTemplate = document.getElementById("dacteTemplate");
 
 if (fileInput) fileInput.addEventListener("change", handleFileUpload);
 if (printButton) printButton.addEventListener("click", () => window.print());
@@ -24,12 +25,23 @@ function processXml(xmlText) {
     const xmlDoc = parser.parseFromString(xmlText, "application/xml");
     if (xmlDoc.querySelector("parsererror")) throw new Error("XML invalido ou mal formatado.");
 
+    const isCte =
+      !!firstByName(xmlDoc, "infCte") ||
+      !!firstByName(xmlDoc, "CTe") ||
+      !!firstByName(xmlDoc, "cteProc") ||
+      !!firstByName(xmlDoc, "cteOSProc") ||
+      !!firstByName(xmlDoc, "CTeOS");
     const isNfe = !!firstByPath(xmlDoc, ["NFe", "infNFe"]) || !!firstByName(xmlDoc, "infNFe");
-    const isNfse = !!firstByName(xmlDoc, "InfNfse") || !!firstByName(xmlDoc, "CompNfse");
+    const isNfse =
+      !!firstByName(xmlDoc, "InfNfse") ||
+      !!firstByName(xmlDoc, "infNFSe") ||
+      !!firstByName(xmlDoc, "CompNfse") ||
+      !!firstByName(xmlDoc, "NFSe");
 
+    if (isCte) return renderDacte(xmlDoc);
     if (isNfe) return renderDanfe(xmlDoc);
     if (isNfse) return renderDanfse(xmlDoc);
-    throw new Error("Tipo de XML nao reconhecido para DANFE/DANFS-e.");
+    throw new Error("Tipo de XML nao reconhecido. Envie NF-e, NFS-e ou CT-e.");
   } catch (error) {
     hideDocs();
     console.error("Erro ao processar XML:", error);
@@ -201,10 +213,201 @@ function renderDanfse(xmlDoc) {
   setStatus("DANFS-e carregado e pronto para impressao.", false);
 }
 
+function renderDacte(xmlDoc) {
+  hideDocs();
+  if (!dacteTemplate) {
+    throw new Error("Template DACTE nao encontrado na pagina.");
+  }
+
+  paperEl.classList.remove("hidden");
+  dacteTemplate.classList.remove("hidden");
+
+  const modelo = q(xmlDoc, ["ide", "mod"]) || "57";
+  const isOs = modelo === "67" || !!firstByName(xmlDoc, "cteOSProc") || !!firstByName(xmlDoc, "CTeOS");
+
+  setText("dacteTitulo", isOs ? "DACTE-OS" : "DACTE");
+  setText("dacteSubtitulo", isOs ? "Documento Auxiliar do CT-e OS" : "Documento Auxiliar do CT-e");
+  setText("dacteModelo", modelo);
+  setText("dacteModal", decodeModalCte(q(xmlDoc, ["ide", "modal"])));
+  setText("dacteNumero", q(xmlDoc, ["ide", "nCT"]));
+  setText("dacteSerie", q(xmlDoc, ["ide", "serie"]));
+  setText("dacteChave", dacteChave(xmlDoc));
+  setText("dacteProtocolo", q(xmlDoc, ["protCTe", "infProt", "nProt"]));
+  setText("dacteEmissao", formatDateTime(q(xmlDoc, ["ide", "dhEmi"])));
+  setText("dacteNatOp", q(xmlDoc, ["ide", "natOp"]));
+
+  setText("dacteEmitenteNome", q(xmlDoc, ["emit", "xNome"]));
+  setText("dacteEmitenteEndereco", fullAddress(xmlDoc, ["emit", "enderEmit"]));
+  setText("dacteEmitenteCnpj", q(xmlDoc, ["emit", "CNPJ"]));
+  setText("dacteEmitenteIe", q(xmlDoc, ["emit", "IE"]));
+
+  setText("dacteRemNome", q(xmlDoc, ["rem", "xNome"]));
+  setText("dacteRemDoc", q(xmlDoc, ["rem", "CNPJ"]) || q(xmlDoc, ["rem", "CPF"]));
+  setText("dacteRemEndereco", fullAddress(xmlDoc, ["rem", "enderReme"]));
+  setText("dacteRemCidadeUf", `${q(xmlDoc, ["rem", "enderReme", "xMun"])} / ${q(xmlDoc, ["rem", "enderReme", "UF"])}`);
+
+  setText("dacteDestNome", q(xmlDoc, ["dest", "xNome"]));
+  setText("dacteDestDoc", q(xmlDoc, ["dest", "CNPJ"]) || q(xmlDoc, ["dest", "CPF"]));
+  setText("dacteDestEndereco", fullAddress(xmlDoc, ["dest", "enderDest"]));
+  setText("dacteDestCidadeUf", `${q(xmlDoc, ["dest", "enderDest", "xMun"])} / ${q(xmlDoc, ["dest", "enderDest", "UF"])}`);
+
+  setText("dacteExpedNome", q(xmlDoc, ["exped", "xNome"]) || "Nao informado");
+  setText("dacteRecebNome", q(xmlDoc, ["receb", "xNome"]) || "Nao informado");
+  setText("dacteMunIni", `${q(xmlDoc, ["ide", "xMunIni"])} / ${q(xmlDoc, ["ide", "UFIni"])}`);
+  setText("dacteMunFim", `${q(xmlDoc, ["ide", "xMunFim"])} / ${q(xmlDoc, ["ide", "UFFim"])}`);
+
+  setText("dacteVlrPrest", money(q(xmlDoc, ["vPrest", "vTPrest"])));
+  setText("dacteVlrRec", money(q(xmlDoc, ["vPrest", "vRec"])));
+  setText(
+    "dacteBcIcms",
+    money(
+      q(xmlDoc, ["imp", "ICMS", "ICMS00", "vBC"]) ||
+        q(xmlDoc, ["imp", "ICMS", "ICMS20", "vBC"]) ||
+        q(xmlDoc, ["imp", "ICMS", "ICMS45", "vBC"]) ||
+        q(xmlDoc, ["imp", "ICMS", "ICMS60", "vBC"]) ||
+        q(xmlDoc, ["imp", "ICMS", "ICMS90", "vBC"])
+    )
+  );
+  setText(
+    "dacteVlrIcms",
+    money(
+      q(xmlDoc, ["imp", "ICMS", "ICMS00", "vICMS"]) ||
+        q(xmlDoc, ["imp", "ICMS", "ICMS20", "vICMS"]) ||
+        q(xmlDoc, ["imp", "ICMS", "ICMS90", "vICMS"])
+    )
+  );
+
+  fillDacteComponentes(xmlDoc);
+  setText("dacteProdPred", q(xmlDoc, ["infCarga", "proPred"]));
+  setText("dacteVlrCarga", money(q(xmlDoc, ["infCarga", "vCarga"])));
+  fillDacteQuantidades(xmlDoc);
+  fillDacteDocsOrig(xmlDoc);
+
+  const obs = [q(xmlDoc, ["compl", "xObs"]), q(xmlDoc, ["infAdic", "infCpl"])].filter(Boolean).join(" | ");
+  setText("dacteObs", obs);
+
+  setStatus((isOs ? "DACTE-OS" : "DACTE") + " carregado e pronto para impressao.", false);
+}
+
+function fillDacteComponentes(xmlDoc) {
+  const tbody = document.getElementById("dacteComponentes");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  const comps = allByName(xmlDoc, "Comp");
+  if (!comps.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 2;
+    td.textContent = "Sem componentes informados.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  comps.forEach((comp) => {
+    const tr = document.createElement("tr");
+    [q(comp, ["xNome"]), money(q(comp, ["vComp"]))].forEach((val) => {
+      const td = document.createElement("td");
+      td.textContent = val || "Nao informado";
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function fillDacteQuantidades(xmlDoc) {
+  const tbody = document.getElementById("dacteQuantidades");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  const items = allByName(xmlDoc, "infQ");
+  if (!items.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 3;
+    td.textContent = "Sem quantidades informadas.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  items.forEach((item) => {
+    const tr = document.createElement("tr");
+    [q(item, ["cUnid"]), q(item, ["tpMed"]), q(item, ["qCarga"])].forEach((val) => {
+      const td = document.createElement("td");
+      td.textContent = val || "Nao informado";
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function fillDacteDocsOrig(xmlDoc) {
+  const tbody = document.getElementById("dacteDocsOrig");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  const rows = [];
+  allByName(xmlDoc, "infNFe").forEach((node) => {
+    rows.push(["NF-e", q(node, ["chave"]) || node.getAttribute("chave") || ""]);
+  });
+  allByName(xmlDoc, "infNF").forEach((node) => {
+    const nDoc = q(node, ["nDoc"]) || q(node, ["nro"]);
+    rows.push(["NF", nDoc]);
+  });
+  allByName(xmlDoc, "infOutros").forEach((node) => {
+    rows.push([q(node, ["tpDoc"]) || "Outros", q(node, ["nDoc"]) || q(node, ["descOutros"])]);
+  });
+
+  if (!rows.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 2;
+    td.textContent = "Sem documentos originarios informados.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  rows.forEach(([tipo, chave]) => {
+    const tr = document.createElement("tr");
+    [tipo, chave].forEach((val) => {
+      const td = document.createElement("td");
+      td.textContent = val || "Nao informado";
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function dacteChave(xmlDoc) {
+  const fromProt = q(xmlDoc, ["protCTe", "infProt", "chCTe"]);
+  if (fromProt) return fromProt;
+
+  const infCte = firstByName(xmlDoc, "infCte");
+  const id = infCte ? infCte.getAttribute("Id") || "" : "";
+  if (id.toUpperCase().startsWith("CTE")) return id.slice(3);
+  return id || "Nao informado";
+}
+
+function decodeModalCte(code) {
+  const map = {
+    "01": "01 - Rodoviario",
+    "02": "02 - Aereo",
+    "03": "03 - Aquaviario",
+    "04": "04 - Ferroviario",
+    "05": "05 - Dutoviario",
+    "06": "06 - Multimodal"
+  };
+  return map[code] || code || "Nao informado";
+}
+
 function hideDocs() {
   if (paperEl) paperEl.classList.add("hidden");
   if (danfeTemplate) danfeTemplate.classList.add("hidden");
   if (danfseTemplate) danfseTemplate.classList.add("hidden");
+  if (dacteTemplate) dacteTemplate.classList.add("hidden");
 }
 
 function q(base, path) {
