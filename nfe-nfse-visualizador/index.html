@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Visualizador DANFE / DANFS-e</title>
+    <title>Visualizador DANFE / DANFS-e / DACTE</title>
     <link rel="stylesheet" href="./assets/css/styles.css" />
   </head>
   <body>
     <main class="app-shell no-print">
-      <h1>Visualizador Padrão Nacional (DANFE / DANFS-e)</h1>
+      <h1>Visualizador Padrao Nacional (DANFE / DANFS-e / DACTE)</h1>
       <div class="toolbar">
         <label for="xmlFile" class="btn">Selecionar XML</label>
         <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" />
@@ -186,8 +186,119 @@
           <div><span class="small-label">Vlr Liquido:</span> <span id="danfseVlrLiquido"></span></div>
         </section>
       </article>
+
+      <article id="dacteTemplate" class="doc hidden">
+        <header class="doc-header">
+          <div class="box grow">
+            <div class="label">EMITENTE (TRANSPORTADOR)</div>
+            <div id="dacteEmitenteNome" class="value strong"></div>
+            <div id="dacteEmitenteEndereco" class="value"></div>
+            <div class="value">CNPJ: <span id="dacteEmitenteCnpj"></span> | IE: <span id="dacteEmitenteIe"></span></div>
+          </div>
+          <div class="box title-box">
+            <div class="title" id="dacteTitulo">DACTE</div>
+            <div class="subtitle" id="dacteSubtitulo">Documento Auxiliar do CT-e</div>
+            <div class="value">Nº <span id="dacteNumero"></span> | Serie <span id="dacteSerie"></span></div>
+            <div class="value">Modelo <span id="dacteModelo"></span> | Modal <span id="dacteModal"></span></div>
+          </div>
+        </header>
+
+        <section class="box">
+          <div class="label">CHAVE DE ACESSO</div>
+          <div id="dacteChave" class="value mono"></div>
+          <div class="value">Protocolo: <span id="dacteProtocolo"></span></div>
+          <div class="value">Data/Hora Emissao: <span id="dacteEmissao"></span></div>
+          <div class="value">Natureza da Prestacao: <span id="dacteNatOp"></span></div>
+        </section>
+
+        <section class="box">
+          <div class="label">REMETENTE</div>
+          <div class="grid two">
+            <div><span class="small-label">Nome:</span> <span id="dacteRemNome"></span></div>
+            <div><span class="small-label">CNPJ/CPF:</span> <span id="dacteRemDoc"></span></div>
+            <div><span class="small-label">Endereco:</span> <span id="dacteRemEndereco"></span></div>
+            <div><span class="small-label">Municipio/UF:</span> <span id="dacteRemCidadeUf"></span></div>
+          </div>
+        </section>
+
+        <section class="box">
+          <div class="label">DESTINATARIO</div>
+          <div class="grid two">
+            <div><span class="small-label">Nome:</span> <span id="dacteDestNome"></span></div>
+            <div><span class="small-label">CNPJ/CPF:</span> <span id="dacteDestDoc"></span></div>
+            <div><span class="small-label">Endereco:</span> <span id="dacteDestEndereco"></span></div>
+            <div><span class="small-label">Municipio/UF:</span> <span id="dacteDestCidadeUf"></span></div>
+          </div>
+        </section>
+
+        <section class="box">
+          <div class="label">EXPEDIDOR / RECEBEDOR</div>
+          <div class="grid two">
+            <div><span class="small-label">Expedidor:</span> <span id="dacteExpedNome"></span></div>
+            <div><span class="small-label">Recebedor:</span> <span id="dacteRecebNome"></span></div>
+            <div><span class="small-label">Mun. Origem:</span> <span id="dacteMunIni"></span></div>
+            <div><span class="small-label">Mun. Destino:</span> <span id="dacteMunFim"></span></div>
+          </div>
+        </section>
+
+        <section class="box">
+          <div class="label">COMPONENTES / VALORES DO SERVICO</div>
+          <div class="grid four">
+            <div><span class="small-label">Valor Prestacao:</span> <span id="dacteVlrPrest"></span></div>
+            <div><span class="small-label">Valor a Receber:</span> <span id="dacteVlrRec"></span></div>
+            <div><span class="small-label">BC ICMS:</span> <span id="dacteBcIcms"></span></div>
+            <div><span class="small-label">Vlr ICMS:</span> <span id="dacteVlrIcms"></span></div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Componente</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody id="dacteComponentes"></tbody>
+          </table>
+        </section>
+
+        <section class="box">
+          <div class="label">INFORMACOES DA CARGA</div>
+          <div class="grid two">
+            <div><span class="small-label">Produto Predominante:</span> <span id="dacteProdPred"></span></div>
+            <div><span class="small-label">Valor da Carga:</span> <span id="dacteVlrCarga"></span></div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Unidade</th>
+                <th>Tipo Medida</th>
+                <th>Quantidade</th>
+              </tr>
+            </thead>
+            <tbody id="dacteQuantidades"></tbody>
+          </table>
+        </section>
+
+        <section class="box">
+          <div class="label">DOCUMENTOS ORIGINARIOS</div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Chave / Numero</th>
+              </tr>
+            </thead>
+            <tbody id="dacteDocsOrig"></tbody>
+          </table>
+        </section>
+
+        <section class="box">
+          <div class="label">OBSERVACOES</div>
+          <div id="dacteObs" class="value"></div>
+        </section>
+      </article>
     </section>
 
     <script src="./assets/js/app.js"></script>
   </body>
 </html>
+
